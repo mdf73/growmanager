@@ -1,6 +1,6 @@
 ---
 type: architecture
-updated: 2026-04-09
+updated: 2026-11-19
 sources: [Documentation/claude.md, Documentation/PHASE1_SUMMARY.txt]
 ---
 # Architecture Decision Records
@@ -125,6 +125,32 @@ sources: [Documentation/claude.md, Documentation/PHASE1_SUMMARY.txt]
 **Decision:** Standard décrit dans des JSON uniques partagés (serveur + APK). Aucune liste n'est remplie à l'installation : le standard est inséré uniquement à la demande via des boutons de Paramétrage (global + par section) qui insèrent toutes les valeurs absentes. Les valeurs testées par le code sont verrouillées (ADR-009 étendu aux types de stock Fleur, Trim, WPFF, Hash, Rosin) et toujours présentes. Uniquement des INSERT, jamais d'UPDATE ni de DELETE. Vérification avant insertion par nom normalisé (minuscules, sans accents, espaces rognés), doublon résiduel accepté. Pas de seed automatique à la mise à jour, pas de variétés.
 
 **Consequence:** Toute évolution du standard passe par le JSON. Une installation (neuve ou existante) ne reçoit le standard que si l'utilisateur presse un bouton. Toute nouvelle valeur testée par égalité dans le code doit être verrouillée. Les données standard deviennent des données utilisateur ordinaires une fois insérées, sauf valeurs verrouillées de l'ADR-009 (toujours ré-insérées au démarrage).
+
+---
+
+## ADR-012 : Intégration des capteurs climat (2026-11-19)
+
+**Statut:** décidé par Pik le 2026-11-19 (étude), implémentation non lancée. Chantiers : [[roadmap#Capteurs climat : CresControl & Home Assistant (étude validée 2026-11-19, non lancé)|roadmap]].
+
+**Context:** Pik veut intégrer le CresControl Pro Climate Bundle (Crescience) dans GrowManager et dans son Home Assistant, et sortir l'APK Play Store « compatible CresControl », y compris pour les utilisateurs sans serveur. Le boîtier expose un serveur WebSocket local (sans TLS ni authentification) et un client WebSocket vers le cloud Crescience (`root.cre.science:443`). Pas d'API HTTP locale ni de MQTT documentés, aucune API cloud publique pour les applis tierces.
+
+**Decision:**
+- Un **connecteur CresControl unique** avec deux modes : **autonome** (l'appli Android se connecte directement au WebSocket local sur le Wi-Fi de la maison) et **serveur** (le connecteur tourne dans le backend Docker : historique continu, accès distant).
+- En mode serveur, **le backend GrowManager possède la connexion** au CresControl (option A). Home Assistant récupère les données via l'API REST GrowManager existante.
+- **Aucune dépendance au cloud Crescience.**
+- **La régulation reste dans le CresControl** (VPD, PID / bang-bang, schedules) : GrowManager supervise et ajuste les consignes par phase, il ne régule pas lui-même.
+- Les autres matériels (dont OpenGrowBox) passent par un **connecteur Home Assistant générique** distinct.
+
+**Consequence:**
+- **Historique incomplet en mode autonome** : l'appli ne collecte que lorsqu'elle tourne (arrière-plan Android limité à des tâches toutes les 15 min au mieux). Synchro opportuniste + affichage « dernière synchro », option « tablette collecteur ». À revoir si le spike montre que le boîtier garde un historique récupérable.
+- **WebSocket non chiffré et non authentifié** (`ws://`) : exception cleartext Android, contenu mixte bloqué si la WebView est en https (plugin natif nécessaire), recommandation d'isoler le boîtier sur un réseau IoT.
+- Deux implémentations du protocole à maintenir : Python (backend, librairie officielle `crescience-websocket-py`) et TypeScript (backend local du mode autonome).
+- Le mode autonome aura pour la première fois des capteurs : la limite « capteurs masqués en standalone » de la Phase B ne vaut plus pour le CresControl.
+
+**Options écartées:**
+- **HA propriétaire de la connexion via l'intégration communautaire** `OpenGrow-Box/crescontrol` (MQTT) : projet très peu suivi, documentation pauvre, jugé trop fragile comme socle. Et ne couvre pas les utilisateurs sans HA.
+- **Dépendance à OpenGrowBox** : nécessite Home Assistant, donc un serveur, et ne résout pas le cas des utilisateurs sans serveur. Considéré comme complémentaire (accessible via le connecteur HA générique), pas comme socle.
+- **Cloud Crescience** : aucune API publique pour les applis tierces (un partenariat reste envisageable), et dépendance externe refusée.
 
 ---
 

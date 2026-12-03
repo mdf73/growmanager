@@ -68,24 +68,40 @@ function Stars({ value, size = 14 }: { value: number | null | undefined; size?: 
 }
 
 function StarInput({ value, onChange }: { value: number | null | undefined; onChange: (v: number | null) => void }) {
+  // Saisie par demi-étoile : moitié gauche d'une étoile = x,5 ; moitié droite = x.
+  // Deux zones de clic distinctes par étoile -> fonctionne souris (web) et doigt (Android).
   const [hover, setHover] = useState<number | null>(null)
   const shown = hover ?? value ?? 0
+  const size = 30
+  const pick = (v: number) => onChange(value === v ? null : v)
   return (
-    <div className="flex items-center gap-1" onMouseLeave={() => setHover(null)}>
-      {[1, 2, 3, 4, 5].map(i => (
-        <button
-          key={i}
-          type="button"
-          onMouseEnter={() => setHover(i)}
-          onClick={() => onChange(value === i ? null : i)}
-          className="p-0.5"
-          title={value === i ? 'Cliquer à nouveau pour effacer' : `${i} / 5`}
-        >
-          <Star size={26} className={i <= shown ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300 dark:text-gray-600'} />
-        </button>
-      ))}
-      <span className="ml-2 text-sm text-gray-500 dark:text-gray-400 w-12">
-        {value == null ? 'Non noté' : `${value} / 5`}
+    <div className="flex items-center gap-1 select-none" onMouseLeave={() => setHover(null)}>
+      {[1, 2, 3, 4, 5].map(i => {
+        const fill = Math.max(0, Math.min(1, shown - (i - 1)))
+        return (
+          <span key={i} className="relative inline-block p-0.5" style={{ width: size + 4, height: size + 4 }}>
+            <span className="absolute inset-0.5 pointer-events-none">
+              <Star size={size} className="absolute inset-0 text-gray-300 dark:text-gray-600" />
+              <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
+                <Star size={size} className="text-yellow-400 fill-yellow-400" />
+              </span>
+            </span>
+            {[i - 0.5, i].map((v, k) => (
+              <button
+                key={v}
+                type="button"
+                aria-label={`${fmt(v)} sur 5`}
+                title={value === v ? 'Cliquer à nouveau pour effacer' : `${fmt(v)} / 5`}
+                onMouseEnter={() => setHover(v)}
+                onClick={() => pick(v)}
+                className={`absolute top-0 bottom-0 w-1/2 ${k === 0 ? 'left-0' : 'right-0'}`}
+              />
+            ))}
+          </span>
+        )
+      })}
+      <span className="ml-2 text-sm text-gray-500 dark:text-gray-400 w-16">
+        {value == null ? 'Non noté' : `${fmt(value)} / 5`}
       </span>
     </div>
   )
@@ -399,7 +415,9 @@ function DetailModal({ row, rank, onClose, onRate, onDeleteNotation }: {
                 {NOTES.map(x => (
                   <div key={x.key} className="flex items-center justify-between">
                     <span className="text-sm text-gray-700 dark:text-gray-200">{x.icon} {x.label}</span>
-                    {n[x.key] != null ? <Stars value={n[x.key]} size={16} /> : <span className="text-xs text-gray-400">Non noté</span>}
+                    {n[x.key] != null
+                      ? <span className="flex items-center gap-2"><Stars value={n[x.key]} size={16} /><span className="text-xs font-semibold text-gray-600 dark:text-gray-300 w-8 text-right">{fmt(n[x.key])}</span></span>
+                      : <span className="text-xs text-gray-400">Non noté</span>}
                   </div>
                 ))}
                 {n.date_notation && (

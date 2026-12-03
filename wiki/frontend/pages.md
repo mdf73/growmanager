@@ -239,6 +239,7 @@ Classement de toutes les variétés produites. Refonte validée le 2026-10-02.
   - Rosin et hash séparés, **cumulés** : total extrait / total utilisé (plus de moyenne des taux)
   - Germination : graines germées / semées (%)
 - **Notes manuelles sur 5 étoiles** : goût, odeur, texture, facilité d'extraction ; moyenne = tri par défaut
+- **Demi-étoiles** (2026-12-03) : saisie au pas de 0,5 via `StarInput` (moitié gauche d'une étoile = x,5, moitié droite = x, re-clic = effacer) ; la modale de détail affiche la note chiffrée à côté des étoiles
 - Toutes les colonnes triables (notes, rendement moyen/pied, rosin, hash, germination, nom) ; rang = position dans le tri actif ; variétés sans valeur toujours en bas
 - Une notation par variété : « Noter » sur une variété déjà notée met à jour sa notation (upsert par nom). Supprimer une notation n'efface que les notes, les stats restent
 - Données labo (THC/CBD/terpènes/commentaire) et notes générales conservées, informatives

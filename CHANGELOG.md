@@ -17,6 +17,16 @@ Versioning : [Semantic Versioning](https://semver.org/lang/fr/) — `MAJOR.MINOR
 
 ---
 
+## [3.20.0] - 2026-12-03
+
+### Ajouté
+- **Classement des variétés, demi-étoiles** : les notes goût, odeur, texture et facilité d'extraction acceptent maintenant les demi-étoiles (3,5, 4,5…). Moitié gauche d'une étoile = x,5, moitié droite = x, à la souris comme au doigt. La note chiffrée s'affiche à côté des étoiles dans le détail d'une variété. Web et appli Android.
+
+### Documentation
+- **Capteurs climat (chantiers futurs)** : étude de l'intégration du CresControl Pro (Crescience) et d'un connecteur Home Assistant générique, décision d'architecture et chantiers planifiés dans le wiki. Aucun changement dans l'application.
+
+---
+
 ## [3.19.2] - 2026-11-18
 
 ### Corrigé

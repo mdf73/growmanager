@@ -1,8 +1,13 @@
-fix: app mobile, le clavier ne masque plus les champs
+feat: classement des variétés, notes en demi-étoiles
 
-- MainActivity personnalisée (frontend/native/android) : la marge basse de
-  la WebView inclut l'inset clavier (IME), en bord à bord targetSdk 36
-- CI android-apk : copie de la MainActivity après cap add android
-- keyboardScroll.ts : recentre le champ actif au-dessus du clavier
-  (écran tactile uniquement)
-- wiki (bug clavier, mobile-app, roadmap, log, index) et CHANGELOG
+- Notes goût, odeur, texture et facilité d'extraction au pas de 0,5
+  (moitié gauche d'une étoile = x,5, moitié droite = x), souris et tactile
+- Note chiffrée affichée à côté des étoiles dans le détail d'une variété
+- Web et appli Android (même écran), stockage déjà en décimal
+
+Inclut aussi la doc non poussée du 2026-11-19 : étude capteurs climat
+(ADR-012 connecteur CresControl à deux modes, chantiers CresControl et
+Home Assistant dans la roadmap), sans modification applicative.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DQFniWB37NrYSEzaaTCDCk

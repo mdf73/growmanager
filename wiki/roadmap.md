@@ -1,6 +1,6 @@
 ---
 type: roadmap
-updated: 2026-10-30
+updated: 2026-11-19
 sources: [Documentation/claude.md, Documentation/Instructions de reprises v1.txt, Documentation/GrowManager_Specifications_v4.docx]
 sprint1_completed: 2026-05-10
 ---
@@ -113,6 +113,50 @@ Demande de Pik : les valeurs qu'il a saisies dans Paramétrage deviennent le sta
 | S2 | Chantier 2 : catalogue breeders | ❌ abandonné 2026-11-04 (décision Pik : liste bien trop grande, un grower amateur n'aura jamais tous ces breeders) |
 
 À faire de préférence avant le sprint I2 du multilingue (seeds par langue).
+
+---
+
+## Capteurs climat : CresControl & Home Assistant (étude validée 2026-11-19, non lancé)
+
+Objectif : sortir GrowManager (APK Play Store) « compatible CresControl », y compris pour les utilisateurs **sans serveur Docker**. Matériel de Pik : lampes Crescience + ventilateurs EC5, bundle étudié : CresControl Pro Climate Bundle (contrôleur CresControl Pro + sonde senseClimate). Décision, conséquences et options écartées : ADR-012 dans [[architecture/decisions]].
+
+**Principe** : la régulation reste dans le CresControl (climat piloté par le VPD, PID / bang-bang, schedules, scripts). GrowManager supervise et ajuste les consignes par phase. Aucune dépendance au cloud Crescience.
+
+| Profil | Source des données climat |
+|---|---|
+| Appli seule, sans serveur | Connexion directe au CresControl (Wi-Fi local) |
+| Serveur Docker GrowManager | Connecteur CresControl côté backend |
+| HA avec ou sans OpenGrowBox | Connecteur HA générique (chantier 2) |
+
+### Chantier 1 : Connecteur CresControl
+
+Un connecteur unique avec deux modes :
+- **Mode autonome** : l'appli Android se connecte directement au WebSocket local du boîtier sur le Wi-Fi de la maison.
+- **Mode serveur** : le connecteur tourne dans le backend Docker (historique continu, accès distant). Home Assistant récupère les données via l'API REST GrowManager existante.
+
+API du boîtier (Command Reference officielle) : serveur WebSocket local (port configurable, 81 dans les exemples), **sans TLS ni authentification**, syntaxe `domaine:sous-domaine:paramètre` (ex. `out-a:voltage`). Pas d'API HTTP locale ni de MQTT documentés. Librairie Python officielle `crescience-websocket-py` (très jeune), utilisable côté backend uniquement : le mode autonome (backend local TS) demande sa propre implémentation.
+
+| # | Contenu | État |
+|---|---------|------|
+| CC0 | Spike : se connecter au WebSocket local et lister tous les paramètres exposés · vérifier si le boîtier garde un historique des mesures récupérable à la reconnexion (point clé du mode autonome) · vérifier le nombre de clients WebSocket simultanés (appli GrowManager + Crescience Hub + backend) | ⏳ à faire |
+| CC1 | Mode serveur : connecteur dans le backend Docker · lecture température, humidité, VPD, point de rosée, CO2 si extension · à étudier : stockage dans `GoveeDevice` / `TemperatureLog` avec une nouvelle `source` `crescontrol` (comme Tapo et ESPHome) | ⏳ à faire |
+| CC2 | Pilotage : consignes VPD par phase, intensité lampe | ⏳ à faire |
+| CC3 | Mode autonome Android : exception cleartext (`ws://` non chiffré) · permission réseau local selon la version d'Android · si la WebView est servie en https, contenu mixte bloqué → passer par un plugin natif · arrière-plan limité (tâches toutes les 15 min au mieux) → synchro opportuniste + affichage « dernière synchro » · option « tablette collecteur » (vieux téléphone ou vieille tablette en permanence dans la pièce) | ⏳ à faire |
+| CC4 | Sécurité : isoler le CresControl sur un réseau IoT (doc utilisateur) | ⏳ à faire |
+
+**Matériel à confirmer avant CC2** : entrée 0-10 V des ventilateurs EC5 (marque / modèle à vérifier) · branchement des lampes Crescience sur les ports DIM A/B (RJ12, signal tension). Rappel sorties : out-a à out-d (0-10 V, PWM sur A), power A/B 12 V, 3 ports capteurs.
+
+À noter : CC3 lève en partie la limite actuelle du mode autonome (« capteurs inopérants, UI masquée », voir [[features/mobile-standalone]]) : la section capteurs devra réapparaître en autonome quand un CresControl est configuré.
+
+### Chantier 2 : Connecteur Home Assistant générique
+
+| # | Contenu | État |
+|---|---------|------|
+| HA1 | Lire les entités HA (API REST / WebSocket HA, token longue durée) | ⏳ à faire |
+| HA2 | Mapper les entités HA vers les capteurs GrowManager (tous matériels, dont OpenGrowBox) | ⏳ à faire |
+| HA3 | Rattacher les mesures à la culture et à la phase en cours | ⏳ à faire |
+
+À préciser : connecteur HA en mode serveur seulement, ou aussi depuis l'appli en mode autonome.
 
 ---
 
@@ -285,6 +329,14 @@ Pistes ouvertes :
 
 ---
 
+## Réalisé — Session 2026-12-03
+
+### Classement des variétés : demi-étoiles ✅ — validé 2026-12-03
+
+Notes goût, odeur, texture et facilité d'extraction au pas de 0,5 étoile, web et Android. Voir [[frontend/pages]] (ClassementVarietes) et [[log]].
+
+---
+
 ## Réalisé — Session 2026-10-02
 
 ### Refonte Classement des variétés ✅ — validé 2026-10-02
@@ -383,7 +435,7 @@ Completed since Phase 1 (wiki update 2026-04-25):
 Completed since Phase 1 (wiki update 2026-04-24):
 - `/croisement` — Genetics/breeding fully implemented: Pollen stock + Croisement (F1/F2/BX/S1/IBL), pollen expiry auto-calc, graines harvest
 - `/recettes/schemas-engrais` — Nutrient schedule recipes fully implemented (RecetteEngrais + RecetteEngraisLigne par période)
-- `/classement-varietes` — ✅ Refonte validée 2026-10-02 : stats auto (rendement/pied par pot + hydro, rosin, hash, germination) + notes 5 étoiles (goût, odeur, texture, extraction), export CSV
+- `/classement-varietes` — ✅ Refonte validée 2026-10-02 : stats auto (rendement/pied par pot + hydro, rosin, hash, germination) + notes 5 étoiles (goût, odeur, texture, extraction ; demi-étoiles depuis 2026-12-03), export CSV
 - `/amendements` — Fertilizer/amendment product management (ProduitEngrais + AchatEngrais)
 - Séchage/Curing refactored — dedicated sessions model (SessionSechage, PlantSechage, SessionCuring, PlantCuring)
 - Vaporisateur inventory — `/api/vaporisateurs` (Vaporisateur + VapoConsommable, type chauffe, temp, consommables)

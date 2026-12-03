@@ -2,14 +2,24 @@
 
 Append-only chronological record of all wiki operations.
 
-Format: `## [2026-11-04] Décision | Données standard : chantier 2 (breeders) abandonné
+Format: `## [YYYY-MM-DD] <operation> | <description>`
 
-Un catalogue de 178 breeders et un bouton « Charger les breeders standard » avaient été préparés (non livrés). Décision de Pik : liste bien trop grande, un grower amateur n'aura jamais tous ces breeders dans son catalogue. Code retiré, aucune modification applicative. Voir [[features/donnees-standard#5. Chantier 2 : breeders, puis variétés|la section 5]].
+---
+
+## [2026-12-03] Feature | Classement des variétés : notes en demi-étoiles
+
+Demande de Pik : pouvoir mettre 3,5 ou 4,5 sur les 4 notes (goût, odeur, texture, facilité d'extraction). Le stockage acceptait déjà les décimales (colonnes `FLOAT` Postgres et SQLite local, Pydantic `ge=0, le=5`), et l'affichage `Stars` gérait déjà le remplissage partiel : seul `StarInput` était limité aux entiers. Nouveau `StarInput` : deux zones de clic par étoile (gauche = x,5, droite = x), remplissage partiel au survol, étoiles 30 px pour le tactile, re-clic sur la valeur = effacer. Note chiffrée ajoutée à côté des étoiles dans la modale de détail. Moyenne, tri et export CSV inchangés (déjà en décimal). `tsc` OK. Validé par Pik.
 
 ### Files modified
-- `wiki/features/donnees-standard.md`, `wiki/roadmap.md`, `wiki/architecture/decisions.md`, `wiki/index.md`
+- `frontend/src/pages/ClassementVarietes.tsx`
+- `wiki/frontend/pages.md`, `wiki/roadmap.md`, `wiki/log.md`, `CHANGELOG.md`
 
-## [YYYY-MM-DD] <operation> | <description>`
+## [2026-11-19] Décision | Intégration des capteurs climat : CresControl & Home Assistant
+
+Étude du CresControl Pro Climate Bundle (Crescience) pour GrowManager et Home Assistant. Décision : connecteur CresControl unique à deux modes (autonome : l'appli Android parle au WebSocket local ; serveur : connecteur dans le backend Docker, HA lit via l'API REST GrowManager), aucune dépendance au cloud Crescience, la régulation reste dans le boîtier. Connecteur Home Assistant générique séparé pour les autres matériels (dont OpenGrowBox). Écartés : intégration HA communautaire comme socle, dépendance à OpenGrowBox. Aucune modification applicative. Voir ADR-012 dans [[architecture/decisions]] et la section « Capteurs climat » de [[roadmap]].
+
+### Files modified
+- `wiki/roadmap.md`, `wiki/architecture/decisions.md`, `wiki/index.md`, `wiki/log.md`
 
 ---
 
@@ -60,6 +70,13 @@ Un capteur déconnecté (icône Wi-Fi barrée) affichait encore ses dernières v
 ### Files modified
 - `frontend/src/utils/sensorStatus.ts` (nouveau), `frontend/src/pages/SuiviConstantes.tsx`, `frontend/src/pages/Dashboard.tsx`, `frontend/src/pages/Parametrage.tsx`
 - `wiki/features/sensor-integration.md`, `wiki/roadmap.md`, `CHANGELOG.md`
+
+## [2026-11-04] Décision | Données standard : chantier 2 (breeders) abandonné
+
+Un catalogue de 178 breeders et un bouton « Charger les breeders standard » avaient été préparés (non livrés). Décision de Pik : liste bien trop grande, un grower amateur n'aura jamais tous ces breeders dans son catalogue. Code retiré, aucune modification applicative. Voir [[features/donnees-standard#5. Chantier 2 : breeders, puis variétés|la section 5]].
+
+### Files modified
+- `wiki/features/donnees-standard.md`, `wiki/roadmap.md`, `wiki/architecture/decisions.md`, `wiki/index.md`
 
 ## [2026-11-04] Feature | Données standard : chantier 1 (listes de Paramétrage)
 
